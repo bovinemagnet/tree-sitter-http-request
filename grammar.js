@@ -32,12 +32,15 @@ module.exports = grammar({
     request_line: ($) => seq(field("method", $.method), /[ \t]+/, field("url", $.url)),
 
     method: () => choice("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS", "GRAPHQL"),
-    url: ($) => repeat1(choice($.interpolation, /[^\s\n]+/)),
+    // The plain-text alternatives must exclude `{`, otherwise they out-match
+    // `interpolation` (tree-sitter prefers the longest token) and `{{var}}`
+    // never forms its own node. The lone "{" keeps a literal brace parseable.
+    url: ($) => repeat1(choice($.interpolation, /[^\s{]+/, "{")),
     interpolation: () => /\{\{[^}\n]+\}\}/,
 
     header: ($) => seq(field("name", $.header_name), ":", optional(/[ \t]*/), field("value", $.header_value)),
     header_name: () => /[A-Za-z0-9-]+/,
-    header_value: ($) => repeat1(choice($.interpolation, /[^\n]+/)),
+    header_value: ($) => repeat1(choice($.interpolation, /[^{\n]+/, "{")),
 
     body: () => token(/([^#\n][^\n]*\n?|#[^#\n][^\n]*\n?|##[^#\n][^\n]*\n?|\n)+/),
   }
