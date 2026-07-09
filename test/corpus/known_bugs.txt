@@ -6,22 +6,24 @@
 ; to match the buggy output.
 
 ==================
-BUG #7: a variable between the separator and the request line
+BUG #15: a comment among the headers
 :skip
 ==================
-###
-@token = abc
+### a
 GET https://example.com
+# disable the next header
+Accept: text/plain
 
 ---
 
 (source_file
   (request
     (request_separator)
-    (variable_declaration
-      name: (identifier)
-      value: (variable_value))
+    name: (request_name)
     (request_line
       method: (method)
-      url: (url))))
-
+      url: (url))
+    (comment)
+    (header
+      name: (header_name)
+      value: (header_value))))

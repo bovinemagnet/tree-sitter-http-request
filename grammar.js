@@ -41,7 +41,7 @@ module.exports = grammar({
         $.request_separator,
         optional(field("name", $.request_name)),
         "\n",
-        repeat(choice($.comment, $.blank_line)),
+        repeat(choice($.comment, $.variable_declaration, $.blank_line)),
         optional($._request_content)
       )),
       prec.dynamic(-1, $._request_content)
