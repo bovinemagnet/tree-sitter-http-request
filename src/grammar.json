@@ -286,7 +286,11 @@
           },
           {
             "type": "PATTERN",
-            "value": "[^\\s\\n]+"
+            "value": "[^\\s{]+"
+          },
+          {
+            "type": "STRING",
+            "value": "{"
           }
         ]
       }
@@ -347,7 +351,11 @@
           },
           {
             "type": "PATTERN",
-            "value": "[^\\n]+"
+            "value": "[^{\\n]+"
+          },
+          {
+            "type": "STRING",
+            "value": "{"
           }
         ]
       }

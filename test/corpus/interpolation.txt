@@ -1,0 +1,167 @@
+; `interpolation` is recognised inside `url` and `header_value`. The plain-text
+; alternatives of those rules exclude `{` so they cannot out-match `{{var}}`;
+; a lone `{` remains valid literal text.
+
+==================
+Interpolation inside a url
+==================
+### a
+GET {{host}}/api/users
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url
+        (interpolation)))))
+
+==================
+Interpolation inside a header value
+==================
+### a
+GET https://example.com
+Authorization: Bearer {{token}}
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    (header
+      name: (header_name)
+      value: (header_value
+        (interpolation)))))
+
+==================
+A url that is nothing but an interpolation
+==================
+### a
+GET {{host}}
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url
+        (interpolation)))))
+
+==================
+Adjacent interpolations
+==================
+### a
+GET {{host}}{{path}}
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url
+        (interpolation)
+        (interpolation)))))
+
+==================
+Several interpolations around literal text
+==================
+### a
+GET {{scheme}}://{{host}}/api/{{version}}/users
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url
+        (interpolation)
+        (interpolation)
+        (interpolation)))))
+
+==================
+A literal single brace in a url is not an interpolation
+==================
+### a
+GET https://example.com/a{b}c
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))))
+
+==================
+An unterminated {{ degrades to literal text
+==================
+### a
+GET https://example.com/{{oops
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))))
+
+==================
+A header value mixing a literal brace with an interpolation
+==================
+### a
+GET https://example.com
+X-Template: a {b} {{value}}
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    (header
+      name: (header_name)
+      value: (header_value
+        (interpolation)))))
+
+==================
+Interpolation in a body is not captured (the body is one opaque token)
+==================
+### a
+POST https://example.com
+
+{"token": "{{token}}"}
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    body: (body)))

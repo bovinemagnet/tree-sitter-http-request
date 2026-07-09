@@ -6,46 +6,6 @@
 ; to match the buggy output.
 
 ==================
-BUG #2: interpolation inside a url
-:skip
-==================
-### a
-GET {{host}}/api/users
-
----
-
-(source_file
-  (request
-    (request_separator)
-    name: (request_name)
-    (request_line
-      method: (method)
-      url: (url
-        (interpolation)))))
-
-==================
-BUG #2: interpolation inside a header value
-:skip
-==================
-### a
-GET https://example.com
-Authorization: Bearer {{token}}
-
----
-
-(source_file
-  (request
-    (request_separator)
-    name: (request_name)
-    (request_line
-      method: (method)
-      url: (url))
-    (header
-      name: (header_name)
-      value: (header_value
-        (interpolation)))))
-
-==================
 BUG #3: a file with no leading separator
 :skip
 ==================
