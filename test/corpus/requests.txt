@@ -152,3 +152,148 @@ GRAPHQL https://example.com
     (request_line
       method: (method)
       url: (url))))
+
+==================
+A file with no leading separator
+==================
+GET https://example.com
+
+---
+
+(source_file
+  (request
+    (request_line
+      method: (method)
+      url: (url))))
+
+==================
+A comment before a separator-less request
+==================
+# fetch it
+GET https://example.com
+
+---
+
+(source_file
+  (comment)
+  (blank_line)
+  (request
+    (request_line
+      method: (method)
+      url: (url))))
+
+==================
+A blank line between two requests
+==================
+### one
+GET https://a.example.com
+
+### two
+GET https://b.example.com
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url)))
+  (blank_line)
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))))
+
+==================
+A trailing blank line at end of file
+==================
+### one
+GET https://a.example.com
+
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url)))
+  (blank_line))
+
+==================
+A separator with no request line is a request on its own
+==================
+###
+
+---
+
+(source_file
+  (request
+    (request_separator)))
+
+==================
+A separator followed only by comments ends at the next separator
+==================
+### a
+# note
+### b
+GET https://example.com
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (comment)
+    (blank_line))
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))))
+
+==================
+Four hashes are a separator with a name
+==================
+#### banner
+### real
+GET https://example.com
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name))
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))))
+
+==================
+A blank line between the separator and the request line
+==================
+### a
+
+GET https://example.com
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (blank_line)
+    (request_line
+      method: (method)
+      url: (url))))

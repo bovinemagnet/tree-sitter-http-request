@@ -1,3 +1,7 @@
+// A body line: anything that does not begin a `###` separator. Bodies are
+// opaque, so this only has to recognise where the body stops.
+const BODY_LINE = /([^#\n][^\n]*|#[^#\n][^\n]*|##[^#\n][^\n]*)/;
+
 module.exports = grammar({
   name: "http_request",
 
@@ -15,15 +19,30 @@ module.exports = grammar({
     identifier: () => /[A-Za-z_][A-Za-z0-9_.-]*/,
     variable_value: () => /[^\n]*/,
 
-    request: ($) => seq(
-      $.request_separator,
-      optional(field("name", $.request_name)),
-      "\n",
-      repeat(choice($.comment, $.blank_line)),
+    // `request_line` is optional after a separator so that a request can end
+    // there. That keeps `request_separator` a valid token inside the comment
+    // repeat, so a following `###` out-lexes the `##` comment token instead of
+    // being split into `##` + `#...` and silently merging the two blocks.
+    // prec.right makes a trailing comment or blank line attach to this request
+    // rather than close it. The separator-less alternative lets a file open
+    // with a bare request line; prec.dynamic keeps it from stealing the request
+    // line of a separator block.
+    request: ($) => choice(
+      prec.right(seq(
+        $.request_separator,
+        optional(field("name", $.request_name)),
+        "\n",
+        repeat(choice($.comment, $.blank_line)),
+        optional($._request_content)
+      )),
+      prec.dynamic(-1, $._request_content)
+    ),
+
+    _request_content: ($) => seq(
       $.request_line,
       "\n",
       repeat(seq($.header, "\n")),
-      optional(seq("\n", field("body", $.body)))
+      optional(field("body", $.body))
     ),
 
     request_separator: () => "###",
@@ -42,6 +61,10 @@ module.exports = grammar({
     header_name: () => /[A-Za-z0-9-]+/,
     header_value: ($) => repeat1(choice($.interpolation, /[^{\n]+/, "{")),
 
-    body: () => token(/([^#\n][^\n]*\n?|#[^#\n][^\n]*\n?|##[^#\n][^\n]*\n?|\n)+/),
+    // The blank line separating headers from the body is part of the body
+    // token. Consuming it separately would commit the parser to a body that
+    // may not exist, forcing a MISSING body node before a `###` or at EOF.
+    // Requiring at least one BODY_LINE means the token simply fails there.
+    body: () => token(seq(/\n/, repeat(/\n/), BODY_LINE, repeat(choice(/\n/, BODY_LINE)))),
   }
 });
