@@ -155,6 +155,10 @@
                     },
                     {
                       "type": "SYMBOL",
+                      "name": "variable_declaration"
+                    },
+                    {
+                      "type": "SYMBOL",
                       "name": "blank_line"
                     }
                   ]
@@ -363,7 +367,7 @@
     },
     "header_name": {
       "type": "PATTERN",
-      "value": "[A-Za-z0-9-]+"
+      "value": "[!$%&'*+\\-.^_`|~A-Za-z0-9]+"
     },
     "header_value": {
       "type": "REPEAT1",
@@ -402,8 +406,25 @@
             }
           },
           {
-            "type": "PATTERN",
-            "value": "([^#\\n][^\\n]*|#[^#\\n][^\\n]*|##[^#\\n][^\\n]*)"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "PATTERN",
+                "value": "[^#\\n][^\\n]*"
+              },
+              {
+                "type": "PATTERN",
+                "value": "#[^#\\n][^\\n]*"
+              },
+              {
+                "type": "PATTERN",
+                "value": "##[^#\\n][^\\n]*"
+              },
+              {
+                "type": "PATTERN",
+                "value": "#{1,2}\\n"
+              }
+            ]
           },
           {
             "type": "REPEAT",
@@ -415,8 +436,25 @@
                   "value": "\\n"
                 },
                 {
-                  "type": "PATTERN",
-                  "value": "([^#\\n][^\\n]*|#[^#\\n][^\\n]*|##[^#\\n][^\\n]*)"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "PATTERN",
+                      "value": "[^#\\n][^\\n]*"
+                    },
+                    {
+                      "type": "PATTERN",
+                      "value": "#[^#\\n][^\\n]*"
+                    },
+                    {
+                      "type": "PATTERN",
+                      "value": "##[^#\\n][^\\n]*"
+                    },
+                    {
+                      "type": "PATTERN",
+                      "value": "#{1,2}\\n"
+                    }
+                  ]
                 }
               ]
             }

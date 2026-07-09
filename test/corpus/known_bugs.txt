@@ -6,12 +6,13 @@
 ; to match the buggy output.
 
 ==================
-BUG #5: header names may contain an underscore
+BUG #15: a comment among the headers
 :skip
 ==================
 ### a
 GET https://example.com
-X_Custom_Header: value
+# disable the next header
+Accept: text/plain
 
 ---
 
@@ -22,69 +23,7 @@ X_Custom_Header: value
     (request_line
       method: (method)
       url: (url))
+    (comment)
     (header
       name: (header_name)
       value: (header_value))))
-
-==================
-BUG #6: a body line that is exactly #
-:skip
-==================
-### a
-POST https://example.com
-
-#
-payload
-
----
-
-(source_file
-  (request
-    (request_separator)
-    name: (request_name)
-    (request_line
-      method: (method)
-      url: (url))
-    body: (body)))
-
-==================
-BUG #6: a body line that is exactly ##
-:skip
-==================
-### a
-POST https://example.com
-
-##
-payload
-
----
-
-(source_file
-  (request
-    (request_separator)
-    name: (request_name)
-    (request_line
-      method: (method)
-      url: (url))
-    body: (body)))
-
-==================
-BUG #7: a variable between the separator and the request line
-:skip
-==================
-###
-@token = abc
-GET https://example.com
-
----
-
-(source_file
-  (request
-    (request_separator)
-    (variable_declaration
-      name: (identifier)
-      value: (variable_value))
-    (request_line
-      method: (method)
-      url: (url))))
-

@@ -93,6 +93,10 @@
         {
           "type": "request_separator",
           "named": true
+        },
+        {
+          "type": "variable_declaration",
+          "named": true
         }
       ]
     }

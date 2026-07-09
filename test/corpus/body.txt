@@ -143,3 +143,72 @@ query {
       name: (header_name)
       value: (header_value))
     body: (body)))
+
+==================
+A body line that is exactly #
+==================
+### a
+POST https://example.com
+
+#
+payload
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    body: (body)))
+
+==================
+A body line that is exactly ##
+==================
+### a
+POST https://example.com
+
+##
+payload
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    body: (body)))
+
+==================
+A bare ## in a body does not swallow the next separator
+==================
+### a
+POST https://example.com
+
+payload
+##
+
+### b
+GET https://example.com
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    body: (body))
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))))

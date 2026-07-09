@@ -57,3 +57,22 @@ GET https://example.com
     (request_line
       method: (method)
       url: (url))))
+
+==================
+A variable between the separator and the request line
+==================
+###
+@token = abc
+GET https://example.com
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    (variable_declaration
+      name: (identifier)
+      value: (variable_value))
+    (request_line
+      method: (method)
+      url: (url))))

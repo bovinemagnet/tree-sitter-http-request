@@ -1,6 +1,15 @@
 // A body line: anything that does not begin a `###` separator. Bodies are
 // opaque, so this only has to recognise where the body stops.
-const BODY_LINE = /([^#\n][^\n]*|#[^#\n][^\n]*|##[^#\n][^\n]*)/;
+//
+// The bare-hash alternative consumes its own newline. Were it just /#{1,2}/,
+// the token's DFA would happily bite `##` out of a `###` separator and the
+// body would swallow the next request.
+const BODY_LINE = choice(
+  /[^#\n][^\n]*/,
+  /#[^#\n][^\n]*/,
+  /##[^#\n][^\n]*/,
+  /#{1,2}\n/,
+);
 
 module.exports = grammar({
   name: "http_request",
@@ -32,7 +41,7 @@ module.exports = grammar({
         $.request_separator,
         optional(field("name", $.request_name)),
         "\n",
-        repeat(choice($.comment, $.blank_line)),
+        repeat(choice($.comment, $.variable_declaration, $.blank_line)),
         optional($._request_content)
       )),
       prec.dynamic(-1, $._request_content)
@@ -58,7 +67,10 @@ module.exports = grammar({
     interpolation: () => /\{\{[^}\n]+\}\}/,
 
     header: ($) => seq(field("name", $.header_name), ":", optional(/[ \t]*/), field("value", $.header_value)),
-    header_name: () => /[A-Za-z0-9-]+/,
+    // The RFC 7230 token charset, minus `#`. A header name may not begin a
+    // line with `#` without colliding with `comment` and `request_separator`,
+    // and no real header name uses it.
+    header_name: () => /[!$%&'*+\-.^_`|~A-Za-z0-9]+/,
     header_value: ($) => repeat1(choice($.interpolation, /[^{\n]+/, "{")),
 
     // The blank line separating headers from the body is part of the body
