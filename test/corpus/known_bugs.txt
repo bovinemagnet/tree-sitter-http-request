@@ -6,48 +6,6 @@
 ; to match the buggy output.
 
 ==================
-BUG #6: a body line that is exactly #
-:skip
-==================
-### a
-POST https://example.com
-
-#
-payload
-
----
-
-(source_file
-  (request
-    (request_separator)
-    name: (request_name)
-    (request_line
-      method: (method)
-      url: (url))
-    body: (body)))
-
-==================
-BUG #6: a body line that is exactly ##
-:skip
-==================
-### a
-POST https://example.com
-
-##
-payload
-
----
-
-(source_file
-  (request
-    (request_separator)
-    name: (request_name)
-    (request_line
-      method: (method)
-      url: (url))
-    body: (body)))
-
-==================
 BUG #7: a variable between the separator and the request line
 :skip
 ==================

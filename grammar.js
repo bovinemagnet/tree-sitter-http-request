@@ -1,6 +1,15 @@
 // A body line: anything that does not begin a `###` separator. Bodies are
 // opaque, so this only has to recognise where the body stops.
-const BODY_LINE = /([^#\n][^\n]*|#[^#\n][^\n]*|##[^#\n][^\n]*)/;
+//
+// The bare-hash alternative consumes its own newline. Were it just /#{1,2}/,
+// the token's DFA would happily bite `##` out of a `###` separator and the
+// body would swallow the next request.
+const BODY_LINE = choice(
+  /[^#\n][^\n]*/,
+  /#[^#\n][^\n]*/,
+  /##[^#\n][^\n]*/,
+  /#{1,2}\n/,
+);
 
 module.exports = grammar({
   name: "http_request",
