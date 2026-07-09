@@ -6,27 +6,6 @@
 ; to match the buggy output.
 
 ==================
-BUG #5: header names may contain an underscore
-:skip
-==================
-### a
-GET https://example.com
-X_Custom_Header: value
-
----
-
-(source_file
-  (request
-    (request_separator)
-    name: (request_name)
-    (request_line
-      method: (method)
-      url: (url))
-    (header
-      name: (header_name)
-      value: (header_value))))
-
-==================
 BUG #6: a body line that is exactly #
 :skip
 ==================

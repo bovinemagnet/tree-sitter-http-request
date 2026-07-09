@@ -65,3 +65,51 @@ Accept:application/json
     (header
       name: (header_name)
       value: (header_value))))
+
+==================
+A header name may contain an underscore
+==================
+### a
+GET https://example.com
+X_Custom_Header: value
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    (header
+      name: (header_name)
+      value: (header_value))))
+
+==================
+A header name may use the RFC 7230 token charset
+==================
+### a
+GET https://example.com
+X-Odd.Name_1: a
+weird!name: b
+tilde~name: c
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    (header
+      name: (header_name)
+      value: (header_value))
+    (header
+      name: (header_name)
+      value: (header_value))
+    (header
+      name: (header_name)
+      value: (header_value))))

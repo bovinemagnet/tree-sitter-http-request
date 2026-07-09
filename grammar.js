@@ -58,7 +58,10 @@ module.exports = grammar({
     interpolation: () => /\{\{[^}\n]+\}\}/,
 
     header: ($) => seq(field("name", $.header_name), ":", optional(/[ \t]*/), field("value", $.header_value)),
-    header_name: () => /[A-Za-z0-9-]+/,
+    // The RFC 7230 token charset, minus `#`. A header name may not begin a
+    // line with `#` without colliding with `comment` and `request_separator`,
+    // and no real header name uses it.
+    header_name: () => /[!$%&'*+\-.^_`|~A-Za-z0-9]+/,
     header_value: ($) => repeat1(choice($.interpolation, /[^{\n]+/, "{")),
 
     // The blank line separating headers from the body is part of the body
