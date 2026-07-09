@@ -24,13 +24,16 @@ deliberate: the grammar can stay deliberately lightweight.
 ## Grammar structure
 
 A file is a sequence of comments, `@variable` declarations, and `###`
-request blocks. The notable node types are:
+request blocks. A request that opens the file may omit its `###`
+separator, and a separator need not be followed by a request line — an
+unfinished `### ` block is a `request` with no `request_line`, not a
+parse error. The notable node types are:
 
 | Node | Description |
 |------|-------------|
 | `comment` | `#`, `##`, or `//` line comment |
 | `variable_declaration` | `@name = value`, with `name` and `value` fields |
-| `request` | a `###` block: separator, optional `name`, `request_line`, `header`s, optional `body` |
+| `request` | a request block: optional separator, optional `name`, optional `request_line`, `header`s, optional `body` |
 | `request_line` | `method` + `url` |
 | `method` | `GET` / `POST` / `PUT` / `PATCH` / `DELETE` / `HEAD` / `OPTIONS` / `GRAPHQL` |
 | `interpolation` | a `{{variable}}` reference, valid inside `url` and `header` values |

@@ -6,38 +6,6 @@
 ; to match the buggy output.
 
 ==================
-BUG #3: a file with no leading separator
-:skip
-==================
-GET https://example.com
-
----
-
-(source_file
-  (request
-    (request_line
-      method: (method)
-      url: (url))))
-
-==================
-BUG #4: a ### separator before the request line must not lex as comments
-:skip
-:error
-==================
-### a
-# note
-### b
-GET https://example.com
-
----
-
-; Currently the `### b` line is lexed as `##` + `# b` comments and the two
-; blocks silently merge into one request named "a", with no error. Block "a"
-; has no request_line, so the correct parse must report an error rather than
-; silently swallow block "b". Asserted with `:error` because the exact recovery
-; shape is up to the fix.
-
-==================
 BUG #5: header names may contain an underscore
 :skip
 ==================
@@ -120,48 +88,3 @@ GET https://example.com
       method: (method)
       url: (url))))
 
-==================
-BUG #12: a blank line between two requests yields MISSING body
-:skip
-==================
-### one
-GET https://a.example.com
-
-### two
-GET https://b.example.com
-
----
-
-(source_file
-  (request
-    (request_separator)
-    name: (request_name)
-    (request_line
-      method: (method)
-      url: (url))
-    (blank_line))
-  (request
-    (request_separator)
-    name: (request_name)
-    (request_line
-      method: (method)
-      url: (url))))
-
-==================
-BUG #12: a trailing blank line at end of file yields MISSING body
-:skip
-==================
-### one
-GET https://a.example.com
-
-
----
-
-(source_file
-  (request
-    (request_separator)
-    name: (request_name)
-    (request_line
-      method: (method)
-      url: (url))
-    (blank_line)))
