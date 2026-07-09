@@ -1,0 +1,67 @@
+==================
+A single header
+==================
+### a
+GET https://example.com
+Accept: application/json
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    (header
+      name: (header_name)
+      value: (header_value))))
+
+==================
+Several headers
+==================
+### a
+GET https://example.com
+Accept: application/json
+Content-Type: application/json
+X-Request-Id: 42
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    (header
+      name: (header_name)
+      value: (header_value))
+    (header
+      name: (header_name)
+      value: (header_value))
+    (header
+      name: (header_name)
+      value: (header_value))))
+
+==================
+No space after the colon
+==================
+### a
+GET https://example.com
+Accept:application/json
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    (header
+      name: (header_name)
+      value: (header_value))))

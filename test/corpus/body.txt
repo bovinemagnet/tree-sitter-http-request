@@ -1,0 +1,145 @@
+; The body is deliberately a single opaque token. It must swallow lines that
+; begin with `#` or `##` without them being lexed as comments, and it must stop
+; at a `###` separator.
+
+==================
+A JSON body
+==================
+### a
+POST https://example.com
+Content-Type: application/json
+
+{"name": "value"}
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    (header
+      name: (header_name)
+      value: (header_value))
+    body: (body)))
+
+==================
+A body containing a # is not lexed as a comment
+==================
+### a
+POST https://example.com
+Content-Type: application/json
+
+{"tag": "#hash"}
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    (header
+      name: (header_name)
+      value: (header_value))
+    body: (body)))
+
+==================
+A body line starting with # or ##
+==================
+### a
+POST https://example.com
+
+# not a comment
+## also not a comment
+payload
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    body: (body)))
+
+==================
+A body is terminated by the next separator
+==================
+### a
+POST https://example.com
+
+{"a": 1}
+### b
+GET https://example.com
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    body: (body))
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))))
+
+==================
+A multi-line body with internal blank lines
+==================
+### a
+POST https://example.com
+
+line one
+
+line three
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    body: (body)))
+
+==================
+A GraphQL body
+==================
+### q
+GRAPHQL https://example.com/graphql
+Content-Type: application/json
+
+query {
+  user(id: 1) {
+    name
+  }
+}
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    (header
+      name: (header_name)
+      value: (header_value))
+    body: (body)))

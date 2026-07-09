@@ -50,6 +50,11 @@ npx tree-sitter test         # run corpus tests
 npx tree-sitter parse FILE   # parse a file and print its tree
 ```
 
+Corpus tests live in `test/corpus/`. `known_bugs.txt` collects tests for
+open bugs: each is `:skip`ped and carries the tree the grammar *should*
+produce, so fixing a bug means deleting its `:skip` line, watching the
+test go red, then changing `grammar.js`.
+
 `src/parser.c` is generated but committed, because Zed builds the grammar
 from the checked-in source — always commit it alongside a `grammar.js`
 change.

@@ -1,0 +1,59 @@
+==================
+A variable declaration with spaces around the equals sign
+==================
+@host = https://example.com
+
+---
+
+(source_file
+  (variable_declaration
+    name: (identifier)
+    value: (variable_value)))
+
+==================
+A variable declaration without spaces
+==================
+@host=https://example.com
+
+---
+
+(source_file
+  (variable_declaration
+    name: (identifier)
+    value: (variable_value)))
+
+==================
+Identifiers may contain dots, dashes, underscores and digits
+==================
+@auth.token-v2_1 = abc
+
+---
+
+(source_file
+  (variable_declaration
+    name: (identifier)
+    value: (variable_value)))
+
+==================
+Variables above a request
+==================
+@host = https://example.com
+@token = secret
+### a
+GET https://example.com
+
+---
+
+(source_file
+  (variable_declaration
+    name: (identifier)
+    value: (variable_value))
+  (variable_declaration
+    name: (identifier)
+    value: (variable_value))
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))))

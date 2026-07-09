@@ -1,0 +1,154 @@
+==================
+Request with a separator and a name
+==================
+### get a user
+GET https://example.com/users/1
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))))
+
+==================
+Separator with no name
+==================
+###
+GET https://example.com
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    (request_line
+      method: (method)
+      url: (url))))
+
+==================
+Two requests separated by ###
+==================
+### one
+GET https://a.example.com
+### two
+GET https://b.example.com
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url)))
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))))
+
+==================
+A single newline between the header block and the next separator
+==================
+### a
+GET https://a.example.com
+Accept: text/plain
+### b
+GET https://b.example.com
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    (header
+      name: (header_name)
+      value: (header_value)))
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))))
+
+==================
+Every supported method
+==================
+### m
+GET https://example.com
+### m
+POST https://example.com
+### m
+PUT https://example.com
+### m
+PATCH https://example.com
+### m
+DELETE https://example.com
+### m
+HEAD https://example.com
+### m
+OPTIONS https://example.com
+### m
+GRAPHQL https://example.com
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url)))
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url)))
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url)))
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url)))
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url)))
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url)))
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url)))
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))))

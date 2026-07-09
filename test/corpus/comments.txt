@@ -1,0 +1,88 @@
+; Note: `comment` does not consume its line terminator, so a `blank_line` node
+; follows each comment. That is current behaviour, not a deliberate design.
+
+==================
+Hash, double-hash and slash comments at the top level
+==================
+# one hash
+## two hashes
+// double slash
+
+---
+
+(source_file
+  (comment)
+  (blank_line)
+  (comment)
+  (blank_line)
+  (comment)
+  (blank_line))
+
+==================
+A ### separator is not swallowed by the comment rule
+==================
+# a leading comment
+### a
+GET https://example.com
+
+---
+
+(source_file
+  (comment)
+  (blank_line)
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))))
+
+==================
+A ## comment directly above a separator
+==================
+## about the next request
+### a
+GET https://example.com
+
+---
+
+(source_file
+  (comment)
+  (blank_line)
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))))
+
+==================
+Comments between the separator and the request line
+==================
+### a
+# a note
+// another note
+GET https://example.com
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (comment)
+    (blank_line)
+    (comment)
+    (blank_line)
+    (request_line
+      method: (method)
+      url: (url))))
+
+==================
+An empty comment
+==================
+#
+---
+
+(source_file
+  (comment))

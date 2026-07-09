@@ -1,0 +1,207 @@
+; Known bugs, each with the tree the grammar SHOULD produce.
+;
+; Every test here is marked `:skip` so `tree-sitter test` stays green. When you
+; fix the referenced issue, delete that test's `:skip` line: it should go from
+; red to green with no other change to this file. Do not edit the expected tree
+; to match the buggy output.
+
+==================
+BUG #2: interpolation inside a url
+:skip
+==================
+### a
+GET {{host}}/api/users
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url
+        (interpolation)))))
+
+==================
+BUG #2: interpolation inside a header value
+:skip
+==================
+### a
+GET https://example.com
+Authorization: Bearer {{token}}
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    (header
+      name: (header_name)
+      value: (header_value
+        (interpolation)))))
+
+==================
+BUG #3: a file with no leading separator
+:skip
+==================
+GET https://example.com
+
+---
+
+(source_file
+  (request
+    (request_line
+      method: (method)
+      url: (url))))
+
+==================
+BUG #4: a ### separator before the request line must not lex as comments
+:skip
+:error
+==================
+### a
+# note
+### b
+GET https://example.com
+
+---
+
+; Currently the `### b` line is lexed as `##` + `# b` comments and the two
+; blocks silently merge into one request named "a", with no error. Block "a"
+; has no request_line, so the correct parse must report an error rather than
+; silently swallow block "b". Asserted with `:error` because the exact recovery
+; shape is up to the fix.
+
+==================
+BUG #5: header names may contain an underscore
+:skip
+==================
+### a
+GET https://example.com
+X_Custom_Header: value
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    (header
+      name: (header_name)
+      value: (header_value))))
+
+==================
+BUG #6: a body line that is exactly #
+:skip
+==================
+### a
+POST https://example.com
+
+#
+payload
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    body: (body)))
+
+==================
+BUG #6: a body line that is exactly ##
+:skip
+==================
+### a
+POST https://example.com
+
+##
+payload
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    body: (body)))
+
+==================
+BUG #7: a variable between the separator and the request line
+:skip
+==================
+###
+@token = abc
+GET https://example.com
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    (variable_declaration
+      name: (identifier)
+      value: (variable_value))
+    (request_line
+      method: (method)
+      url: (url))))
+
+==================
+BUG #12: a blank line between two requests yields MISSING body
+:skip
+==================
+### one
+GET https://a.example.com
+
+### two
+GET https://b.example.com
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    (blank_line))
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))))
+
+==================
+BUG #12: a trailing blank line at end of file yields MISSING body
+:skip
+==================
+### one
+GET https://a.example.com
+
+
+---
+
+(source_file
+  (request
+    (request_separator)
+    name: (request_name)
+    (request_line
+      method: (method)
+      url: (url))
+    (blank_line)))
